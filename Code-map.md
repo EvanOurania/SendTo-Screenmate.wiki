@@ -22,11 +22,11 @@
 | `ChooserOverlay.kt` | Shows the chooser as an overlay window, or starts `ChooserActivity` |
 | `ChooserActivity.kt` | The chooser as an activity (no overlay permission, *Reopen* button) |
 | `ChooserContent.kt` | The chooser's UI: buttons, countdown, fade-in |
-| `NavigatorLauncher.kt` | Opens a location in Google Maps, Waze or another app; expands the short link; finds the other map apps; `loadSettings` |
-| `MapsUtils.kt` | Link reading and rewriting: short link expansion, coordinates, route destination, place name, dropped pins, `geo:` and `waze://` links |
+| `NavigatorLauncher.kt` | Opens a location in Google Maps, Waze or another app, or shares it with apps that only take shares; copies it; expands the short link; finds the other map apps and the apps that take shares; `loadSettings`. Used by the chooser and, with delay 0, by the service |
+| `MapsUtils.kt` | Link reading: short link expansion, coordinates, route stops (destination or first stop), place name, dropped pins, `waze://` links, the text to copy and to share |
 | `ReceiverRepository.kt` | Settings (DataStore `receiver_settings`) and their defaults |
 | `HistoryRepository.kt` | The last 100 messages (DataStore `history_settings`) |
-| `MainActivity.kt` | The app: permissions, pairing (topic, key, QR code), settings including the chooser's apps, history |
+| `MainActivity.kt` | The app: permissions, pairing (topic, key, QR code), settings including the chooser's apps, *Add App* and the Waze options, history |
 | `BootReceiver.kt` | Starts the service at boot, after an update, on fast boot |
 | `CryptoManager.kt` | AES-256-GCM; `looksEncrypted` |
 | `QRCodeGenerator.kt` | The pairing QR code (ZXing) |
@@ -37,7 +37,7 @@ Unit tests run on the JVM, without a device: `./gradlew testDebugUnitTest`. GitH
 
 | Test | Covers |
 |---|---|
-| `receiver/…/MapsUtilsTest.kt` | Coordinates, route destinations (with real expanded links), `waze://` and `geo:` links, dropped pins, short link handling for Google Maps and Waze |
+| `receiver/…/MapsUtilsTest.kt` | Coordinates, route stops (destination and first stop, with real expanded links), `waze://` links with and without navigation, dropped pins, short link handling for Waze, the text to copy and to share |
 | `receiver/…/IncomingMessageTest.kt` | Message parsing, `OpenAction`, the recency check |
 | `receiver/…/CryptoManagerTest.kt` | `looksEncrypted`: telling encrypted messages from plain ones |
 | `sender/…/ShareParserTest.kt` | Link and title extraction from shared texts |

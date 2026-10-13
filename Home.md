@@ -5,7 +5,7 @@ Two Android apps that send a place, a route or a link from a phone to another An
 - **SendTo ScreenMate** (the *Sender*, module `sender/`) runs on the phone. It's a target of Android's *Share* menu.
 - **ScreenMate Receiver** (the *Receiver*, module `receiver/`) runs on the screen. A foreground service stays connected to an [ntfy](https://ntfy.sh) topic and opens what arrives.
 
-The [README](https://github.com/EvanOurania/SendTo-Screenmate#readme) covers installing, setting up and releasing. This wiki explains how the apps work inside, and why they work that way. It describes **version 1.3.0**.
+The [README](https://github.com/EvanOurania/SendTo-Screenmate#readme) covers installing, setting up and releasing. This wiki explains how the apps work inside, and why they work that way. It describes **version 1.4.0**.
 
 ## The big picture
 
@@ -19,7 +19,7 @@ flowchart LR
     receiver --> chooser{"Chooser<br/>with countdown"}
     chooser --> maps["Google Maps"]
     chooser --> waze["Waze"]
-    chooser --> other["Other map apps<br/>(GeoShare, Komoot…)"]
+    chooser --> other["Other apps<br/>(GeoShare, Komoot, ScreenMate Dash…)"]
 ```
 
 1. The user shares a place from Google Maps. The Sender extracts the link and a title and publishes them, encrypted, to the ntfy topic.

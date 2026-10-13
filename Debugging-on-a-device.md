@@ -28,6 +28,12 @@ The map apps installed, i.e. the candidates for the chooser's other apps:
 adb shell cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.DEFAULT -d 'geo:0,0'
 ```
 
+The apps that take shared text, i.e. those *Add App* lists:
+
+```sh
+adb shell cmd package query-activities --brief -a android.intent.action.SEND -t text/plain -c android.intent.category.DEFAULT
+```
+
 The inner quotes in `-d '"…"'` keep the device's shell from cutting the link at `&` or `?`.
 
 ## Open a link the way the Receiver does
@@ -39,6 +45,12 @@ adb shell am start -W -a android.intent.action.VIEW -d '"https://www.google.com/
 ```
 
 Without `-p` Android picks the app, as the *Default App* button of v1.2.2 did.
+
+Share a location with an app, as the chooser does for apps that only take shares (`-n` is the app's activity, from `query-activities`):
+
+```sh
+adb shell am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "'https://maps.app.goo.gl/2ZjYqkBPrcgeVoJS6'" -n co.teslogic.teslogic_dash/.MainActivity
+```
 
 ## What really happened
 

@@ -38,11 +38,32 @@ Eight real short links were expanded with the app's code. The places with a name
 - For Waze, the full link is used only when it has coordinates or a route; otherwise Waze gets the short link as a search (`waze://?q=<link>`), which is what works best with Waze.
 - For Google Maps and the other apps the expansion is needed anyway, to get a link they can open.
 
-### A route's map center isn't its destination
+### Google Maps gets the link as it is
 
-In `/maps/dir/<stops>/@<lat,lon>,<zoom>z/…` the `@` coordinates are the center of the map shown, somewhere along the route. For a route link without route details, the *Google Maps* button used to take them as the destination, putting the pin halfway (until v1.2.1; Waze already used the destination).
+From v1.1.108 until v1.3.0, Google Maps got a `geo:` pin instead of a full Google Maps link whenever the link had coordinates, without a stated reason. A place lost its card, a route its stops (only the destination was kept), a `geo:` link its label. And in `/maps/dir/<stops>/@<lat,lon>,<zoom>z/…` the `@` coordinates are the center of the map shown, somewhere along the route: for a route without route details they were taken as the destination, putting the pin halfway (fixed in v1.2.2 by using the destination).
 
-**Decision (v1.2.2):** for routes only the destination is used, by coordinates when they are certain, otherwise by name, for both Waze and Google Maps.
+**Decision (v1.4.0):** Google Maps gets the link as it is, like the shared short links, which it already got expanded but unchanged. The map center problem can't happen anymore. Only a short link is still expanded, since Google Maps can't open it.
+
+### Waze takes a single point
+
+Waze can't take a route with several stops, and ScreenMate builds its link, so ScreenMate decides where it goes. The map center isn't used for that, for the reason above.
+
+**Decisions (v1.4.0):**
+- The user chooses between the route's final destination (the default, as before) and its first stop after the start. The Waze button says which one, for routes with stops in between.
+- The user chooses whether Waze starts navigating right away (`navigate=yes`, the default, as before) or just shows the place.
+- Google Maps and the other apps get the whole route: some can handle it, and reducing it to one point would take that away from them.
+
+The same "start navigating right away" option was considered for Google Maps. It would need rewriting the link into a navigation link (`?api=1&destination=…&dir_action=navigate`): the route's start would be dropped (navigation starts from the user's location), Google allows at most 3 stops in between on mobile and may ignore them, and named places, whose full link has no coordinates, would be found by name and address. It was left out: Google Maps keeps showing the place or the route, then "Start".
+
+### Apps that only take shares
+
+ScreenMate Dash gets locations from Google Maps' *Share* button, but it declares only `ACTION_SEND`, not that it can open links, so it wasn't found among the map apps. Almost every app takes shared text (56 on the Xiaomi), so they can't be listed by themselves.
+
+**Decision (v1.4.0):** the user adds such apps with *Add App*. The chooser shares the location with them as Google Maps shares a place: the title, then the short link as it was sent.
+
+### ABRP charger links can't go to another app
+
+A link like `https://abetterrouteplanner.com/?charger_id=810889577` contains only ABRP's id of the charger, and ABRP shares nothing else. The page it opens is the same for every charger: name and position are loaded afterwards from ABRP's servers, with the site's own access key. ABRP's public API has no call to get a charger by its id, and its keys must be requested from Iternio. So such links keep opening with their default app, ABRP itself when it's installed.
 
 ## The chooser
 
@@ -50,6 +71,8 @@ In `/maps/dir/<stops>/@<lat,lon>,<zoom>z/…` the `@` coordinates are the center
 - **Delay 0 opens from the service**, with only `FLAG_ACTIVITY_NEW_TASK` and `FLAG_ACTIVITY_SINGLE_TOP`, again to keep a split screen intact.
 - **No button moves.** A version that found "Other apps" while the chooser was open made the card grow under the user's finger. Placeholders or delaying the whole chooser were considered; the user choosing the apps in the settings made every button known in advance (v1.3.0).
 - **The default app comes first** and is highlighted; it can't be hidden, and the last shown app can't be unticked, so the chooser is never empty.
+- **Copy is an option (v1.4.0)**, like an app: it can be hidden, or be the default, in which case it comes first and the countdown copies the link.
+- **One code path for opening (v1.4.0).** With delay 0 the service used to build the links and start the apps with its own copy of the logic, which already got out of step once. It now uses `NavigatorLauncher`, like the chooser's buttons.
 - **"Default App" is gone (v1.3.0).** It meant "let Android pick", which, as above, means Google Maps for Google Maps links on Android 12+. The user picks a specific app instead.
 - **The fade-in includes the shadow.** With `Surface(shadowElevation = …)` inside a fading `graphicsLayer`, the shadow appeared at once. The shadow is now cast by the fading layer itself.
 
