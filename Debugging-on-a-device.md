@@ -85,3 +85,22 @@ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' -A okhttp/4.12.0 'https
 ```
 
 `302` and the full link, as `MapsUtils.resolveShortLink` gets it; `404` for an expired link.
+
+## The Receiver's data
+
+The settings, history, favorites, shortcuts and usage counts are DataStore files, one per store (see [Receiver](Receiver#settings-datastore-receiver_settings)). On a debuggable build:
+
+```sh
+adb shell run-as io.github.evanourania.screenmate.receiver ls files/datastore
+adb exec-out run-as io.github.evanourania.screenmate.receiver cat files/datastore/shortcuts.preferences_pb > shortcuts.preferences_pb
+```
+
+The lists are JSON strings inside the protobuf file, readable with `strings`. To put a file back, force-stop the app first (`adb shell am force-stop io.github.evanourania.screenmate.receiver`), then write it with `adb exec-in run-as … sh -c 'cat > files/datastore/<name>.preferences_pb' < <file>`.
+
+## The notification's tap
+
+To check what tapping the notification opens, close the app's task first. A task started with `am start -n …/com.example.receiver.MainActivity` has the same base intent as the one the notification starts, so Android just brings it to the front and the tab doesn't change, which is misleading. The listener keeps running when the task is removed. The task id is in `adb shell dumpsys activity activities`, on the Receiver's task:
+
+```sh
+adb shell am stack remove <task id>
+```

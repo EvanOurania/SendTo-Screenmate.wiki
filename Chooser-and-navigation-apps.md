@@ -7,12 +7,17 @@ The chooser is the card that asks which navigation app should open a location, a
 | Opened from | Link and title it gets |
 |---|---|
 | A new message (see [Receiver](Receiver#what-happens-to-each-message)) | `rawMapsUrl`, `displayTitle` |
-| A history entry | The saved link and title |
+| A history entry or a favorite | The saved link and title |
 | *Reopen Last Link* in the notification | `finalUrl` and `refinedTitle` of the last message |
+| A [shortcut](Shortcuts) to a place, or a place picked in a shortcut's place chooser | The place's link and name, with the shortcut's settings |
 
 `ChooserOverlay.open` draws it in a window over the other apps (`TYPE_APPLICATION_OVERLAY`) when the app may *Display over other apps*. Otherwise it opens `ChooserActivity`, a transparent activity. The overlay is preferred because opening an activity pauses the apps below it and gives it a task of its own, which makes a split screen flicker when the chooser closes. The overlay provides the lifecycle that Compose would get from an activity, and handles the *Back* button itself.
 
 If the auto-open delay is 0 and a default app is set, both skip the chooser and open the default app (or copy the link, if Copy is the default) right away.
+
+Both take `ChooserOptions`, which `ChooserActivity` gets as extras:
+- `fromReceived`: the link has just arrived. An opening then doesn't count again in the shortcuts' [usage counts](Shortcuts#usage-counts), since the arrival already counted.
+- `navigator`: a shortcut's own settings (`NavigatorSettings`), used instead of the app's for the buttons, the default app, the delay and the Waze options.
 
 ## What it looks like
 
@@ -60,7 +65,9 @@ Below the two lists, options for Waze only, since its link is the only one Scree
 - **Start navigating right away** (on by default). Off, Waze shows the destination and starts navigating when "Go" is tapped.
 - **Routes with several stops, goes to**: the final destination (default) or the first stop. Waze takes a single point; Google Maps and the other apps get the whole route.
 
-Google Maps, Waze and Copy are saved as `maps`, `waze` and `copy`, other apps by package name (see the [settings keys](Receiver#settings-datastore-receiver_settings)). Which list applies is decided by `MapsUtils.isGoogleMapsLink` on the chooser's link.
+Google Maps, Waze and Copy are saved as `maps`, `waze` and `copy`, other apps by package name (see the [settings keys](Receiver#settings-datastore-receiver_settings)). Which list applies is decided by `MapsUtils.isGoogleMapsLink` on the chooser's link (`NavigatorSettings.forUrl`).
+
+The whole section, delay included, is `NavigatorSettingsEditor`, which a shortcut's editor shows too for its own settings. The apps added with *Add App* are the same everywhere: removing one removes it from the shortcuts' own settings too.
 
 ## What each app receives
 
@@ -97,6 +104,7 @@ Google Maps gets the link as it is, so a place keeps its card, a route its stops
 - **Routes**: Waze takes a single point. `waze://?ll=<lat,lon>` to the destination, or to the first stop after the start if so set (the destination when there's none in between), with the stop's coordinates when they are certain. Otherwise `waze://?q=<stop name>`.
 - **Coordinates** (from the link, or from a dropped pin's title such as `41°53'24.0"N 12°29'32.0"E`): `waze://?ll=<lat,lon>`, plus `&q=<place name>` when there's a name.
 - **No coordinates**: `waze://?q=<the whole link, URL-encoded>`. In practice Waze handles a Google Maps link given as a search better than the alternatives tried, which is why named places, whose full link has no coordinates, get the short link this way.
+- **An address** (a `geo:0,0?q=<address>` link, e.g. from the Sender's *Send Address* or typed for a shortcut): `waze://?q=<the address>`. Before v1.5.0 Waze got the whole `geo:` link to search for, and didn't find it.
 
 With *Start navigating right away* on, `&navigate=yes` is added: Waze starts navigating instead of just showing the place.
 

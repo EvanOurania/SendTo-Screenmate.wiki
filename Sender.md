@@ -41,7 +41,9 @@ A Google Maps link is recognised by `MapsUtils.isGoogleMapsLink`: it contains `g
 
 ## Pairing
 
-The Receiver shows a QR code containing `server|topic|key`. **Scan Receiver QR** (ZXing, portrait `CaptureActivityPortrait`) saves the three values and turns encryption on when the key isn't empty. Several phones can scan the same code.
+The Receiver shows a QR code containing `server|topic|key`, or `server|topic` when it has no key. **Scan Receiver QR** (ZXing, portrait `CaptureActivityPortrait`) saves the values and turns encryption on when there's a key, off when there isn't. Several phones can scan the same code.
+
+Without a camera, the server, the topic and the key are typed in the ntfy settings, as the Receiver shows them. A typed key loses its spaces and line breaks, and is saved only when it's whole (Base64 of 32 bytes, `CryptoManager.isValidKey`) or empty: until then the previous key stays in use, and the field says so. It uses a password keyboard, so the keyboard neither suggests nor learns it.
 
 ## Settings (DataStore `settings`)
 

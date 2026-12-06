@@ -76,6 +76,25 @@ A link like `https://abetterrouteplanner.com/?charger_id=810889577` contains onl
 - **"Default App" is gone (v1.3.0).** It meant "let Android pick", which, as above, means Google Maps for Google Maps links on Android 12+. The user picks a specific app instead.
 - **The fade-in includes the shadow.** With `Surface(shadowElevation = …)` inside a fading `graphicsLayer`, the shadow appeared at once. The shadow is now cast by the fading layer itself.
 
+## History and favorites
+
+- **The swipes copy Gmail's**, measured on a screen recording: a pill with the action's colors grows behind the card, and past the threshold the phone vibrates and the icon moves. The threshold is 96 dp, farther than Gmail's 56, so that a short swipe doesn't delete.
+- **Only where the card is let go counts**, never the speed of a flick. Otherwise a short flick deleted, and the bin moved only as the card flew off.
+- **A swipe's state is remembered, not saved.** `SwipeToDismissBox` deletes an entry whenever it shows it swiped away, and again whenever its callback changes meanwhile. With a saved state, an entry put back with *Undo* came back swiped away and was deleted again. So the state is only remembered, and the callback stays the same.
+- **The cards are opaque.** Their half-transparent color is composed over the screen's background: they look the same, but the delete background shows only as a card is swiped away.
+- **Side by side from the width actually available** (`BoxWithConstraints`): `LocalWindowInfo.containerSize` lagged one rotation behind.
+
+## Shortcuts
+
+- **A shortcut carries only its id.** `ChooserActivity` reads the shortcut from the app's list, so editing a shortcut changes the one on the Home screen. In the first development builds a shortcut carried the link instead; those shortcuts are imported at each start, as long as there are any.
+- **Android 8+ only.** On Android 7, a launcher adds shortcuts by a broadcast that needs the `INSTALL_SHORTCUT` permission, and the shortcut's activity must be exported: any app could then start `ChooserActivity` with any link.
+- **Deleting disables.** An app can't remove a pinned shortcut. A disabled one stays on the Home screen greyed out, and says it was deleted, rather than opening something that no longer exists. *Undo* enables it again.
+- **The place chooser is a window over the Home screen** when the overlay permission is there. HyperOS blurs the Home screen and hides its icons behind an activity started from it, even a transparent one.
+- **The delay goes with the navigation apps.** A shortcut either has the settings' navigation apps and delay, or its own of both. The shortcuts of the first development builds navigated right away, so they're imported with their own settings and a delay of 0.
+- **Usage counts are kept apart from the history**, which holds only what was received and can be cleared. They count openings too, from anywhere. A place opened as it arrives counts once: by itself or from the chooser that showed up, it's the same use.
+- **Theme-colored icons are made again at the app's start.** A launcher doesn't redraw a bitmap icon when the theme changes, and the app learns of the change only when it runs.
+- **The notification opens `ChooserActivity` (v1.5.0)**, even to open the app: only an activity closes the notification shade. The activity reads the setting when the notification is tapped, so changing it needs no new notification. It starts `MainActivity` in its own task: in the activity's task, the app would be left out of the recent apps.
+
 ## Messaging
 
 - **The receipt stream is opened before publishing**, because ntfy.sh stores messages a second or two after receiving them (see [Messaging](Messaging#delivery-receipts)).
@@ -87,4 +106,8 @@ A link like `https://abetterrouteplanner.com/?charger_id=810889577` contains onl
 ## The service
 
 - **`specialUse` instead of `dataSync`**: Android 15 limits `dataSync` services to 6 hours a day and forbids starting them at boot.
-- **Restarted after an update** (`MY_PACKAGE_REPLACED`) and on **fast boot** (`QUICKBOOT_POWERON`), which car head units often use instead of a real boot.
+- **Restarted after an update** (`MY_PACKAGE_REPLACED`) and on **fast boot** (`QUICKBOOT_POWERON`), which car head units often use instead of a real boot. On HyperOS (Xiaomi) without the *Autostart* permission the system blocks `MY_PACKAGE_REPLACED` ("process is not permitted to auto start"): after an update the listener stays stopped until the app is opened.
+
+## The build
+
+- **R8 for the Receiver's release build (v1.5.0)**: Compose runs optimized, so scrolling is smoother, and the APK is about a quarter of the size. Names aren't obfuscated (`-dontobfuscate`), so that a crash's stack trace can be read without that build's mapping file.
